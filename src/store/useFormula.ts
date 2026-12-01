@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { SUPPLEMENT_BY_ID, checkFormula } from '../engine/checkFormula'
 import { defaultImprint, sanitizeImprint } from '../engine/label'
 import { dailyPlan } from '../engine/plan'
+import { autoFit } from '../engine/autofit'
 import type { Item } from '../engine/types'
 
 export type Stage = 'closed' | 'opening' | 'build' | 'sealing' | 'sealed'
@@ -40,6 +41,8 @@ interface FormulaState {
   setImprint: (s: string) => void
   setName: (s: string) => void
   setCapsules: (n: number) => void
+  /** resize doses so the powder exactly fills the day's capsules */
+  fit: () => void
   setStage: (s: Stage) => void
   setTwist: (deg: number) => void
   skip: () => void
@@ -84,6 +87,7 @@ export const useFormula = create<FormulaState>()(
       setImprint: (s) => set({ imprint: sanitizeImprint(s) }),
       setName: (name) => set({ name: name.slice(0, 24) }),
       setCapsules: (n) => set({ capsules: clamp(Math.round(n), 1, MAX_CAPSULES) }),
+      fit: () => set({ items: autoFit(get().items, get().capsules), lastAdded: null }),
       setStage: (stage) => set({ stage }),
       setTwist: (twist) => set({ twist: clamp(twist, 0, 720) }),
       skip: () => set({ skipRequested: get().skipRequested + 1 }),

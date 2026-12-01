@@ -1,5 +1,8 @@
 import { MAX_CAPSULES, useFormula, useResult } from '../store/useFormula'
 import type { Alert } from '../engine/types'
+import { useMemo } from 'react'
+import { autoFit } from '../engine/autofit'
+import { checkFormula } from '../engine/checkFormula'
 import { Score } from './Score'
 
 const ICON = {
@@ -10,9 +13,19 @@ const ICON = {
 const LABEL = { error: 'Error', warn: 'Warning', info: 'Good to know' }
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+function SourceLink({ alert }: { alert: Alert }) {
+  if (!alert.source) return null
+  return (
+    <a className="src" href={alert.source.url} target="_blank" rel="noopener noreferrer">
+      {alert.source.label} <span aria-hidden>↗</span>
+    </a>
+  )
+}
+
 function Issue({ alert }: { alert: Alert }) {
   const pulseIds = useFormula((s) => s.pulseIds)
   const setCapsules = useFormula((s) => s.setCapsules)
+  const fit = useFormula((s) => s.fit)
   const { capsulesNeeded } = useResult()
   const fixTo = Math.min(MAX_CAPSULES, capsulesNeeded)
   return (
@@ -29,10 +42,16 @@ function Issue({ alert }: { alert: Alert }) {
         </span>
       </button>
       {alert.kind === 'capacity' && (
-        <button className="issue-action" onClick={() => setCapsules(fixTo)} data-testid="use-capsules">
-          Use {fixTo} capsules/day
-        </button>
+        <div className="issue-actions">
+          <button className="issue-action" onClick={() => setCapsules(fixTo)} data-testid="use-capsules" title={`Keep every dose, take ${fixTo} capsules a day`}>
+            Split into {fixTo}/day
+          </button>
+          <button className="issue-action ghost" onClick={fit} data-testid="fix" title="Trim the doses furthest above their Daily Value until the powder fits exactly">
+            Fix amounts
+          </button>
+        </div>
       )}
+      <SourceLink alert={alert} />
     </li>
   )
 }
@@ -48,7 +67,28 @@ function Note({ alert }: { alert: Alert }) {
           {sentence(alert.msg.replace(/^Good pairing:\s*/i, ''))}
         </span>
       </button>
+      <SourceLink alert={alert} />
     </li>
+  )
+}
+
+/** Under-filled capsule: say how much room is left and offer to fill it with what's most needed. */
+function Room() {
+  const items = useFormula((s) => s.items)
+  const capsules = useFormula((s) => s.capsules)
+  const fit = useFormula((s) => s.fit)
+  const { fill, capacityMg, totalMg } = useResult()
+  const gain = useMemo(() => checkFormula(autoFit(items, capsules), capsules).fill - fill, [items, capsules, fill])
+  if (fill >= 0.99 || fill <= 0 || gain < 0.01) return null
+  return (
+    <div className="room">
+      <span>
+        <b>{Math.round(fill * 100)}% full</b> · {Math.round(capacityMg - totalMg)} mg of room
+      </span>
+      <button className="issue-action ghost" onClick={fit} data-testid="fix" title="Add more of whatever is furthest below its Daily Value, without crossing any limit">
+        Fix to 100%
+      </button>
+    </div>
   )
 }
 
@@ -78,6 +118,7 @@ export function Checks({ showScore = true }: { showScore?: boolean }) {
           {notes.map((a) => <Note key={a.key} alert={a} />)}
         </ul>
       )}
+      <Room />
     </section>
   )
 }

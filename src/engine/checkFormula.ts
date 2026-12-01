@@ -49,6 +49,7 @@ export function checkFormula(items: Item[], capsules = 1): FormulaResult {
       title: `${s.name} at ${pct}% of upper limit`,
       msg: `${fmt(d)} ${s.unit} vs. a ${fmt(s.ul)} ${s.unit} adult UL${s.ulNote ? ` (${s.ulNote.toLowerCase()})` : ''}.`,
       fix: over ? `Lower to ${fmt(s.ul)} ${s.unit} or less.` : undefined,
+      source: { label: `NIH ODS: ${s.name} fact sheet`, url: `https://${s.source}` },
       ids: [id],
     })
   }
@@ -61,6 +62,7 @@ export function checkFormula(items: Item[], capsules = 1): FormulaResult {
     switch (r.type) {
       case 'pair':
         if (!dose.has(r.b)) return
+        if (r.minA !== undefined && a < r.minA) return
         ids = [r.a, r.b]
         break
       case 'without':
@@ -73,7 +75,7 @@ export function checkFormula(items: Item[], capsules = 1): FormulaResult {
         ids = [r.a]
         break
     }
-    alerts.push({ key: `${r.type}:${n}:${ids.join('+')}`, kind: r.type, level: r.level, title: r.title, msg: r.msg, fix: r.fix, ids })
+    alerts.push({ key: `${r.type}:${n}:${ids.join('+')}`, kind: r.type, level: r.level, title: r.title, msg: r.msg, fix: r.fix, source: r.source, ids })
   })
 
   // 5. Capsule capacity

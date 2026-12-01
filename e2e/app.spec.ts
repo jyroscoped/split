@@ -162,3 +162,38 @@ test('logo returns to the closed bottle, keeps the formula, and is not selectabl
   await page.getByTestId('skip').click()
   await expect(page.getByTestId('score')).toContainText('90')
 })
+
+test('Fix fills an under-full capsule to 100% without new warnings', async ({ page }) => {
+  await open(page)
+  await toBuild(page)
+  await ensureEditor(page)
+  await expect(page.getByTestId('score').first()).toContainText('90')
+  await page.getByTestId('fix').first().click()
+  await expect(page.getByText('mg of room')).toHaveCount(0)
+  await expect(page.getByTestId('score').first()).toContainText('90') // no new problems
+  // calcium and iron are in an active warning, so Fix leaves them alone
+  expect(Number(await page.getByLabel('Calcium dose in mg').first().inputValue())).toBe(200)
+  expect(Number(await page.getByLabel('Iron dose in mg').first().inputValue())).toBe(18)
+})
+
+test('Fix trims an over-full capsule to fit exactly', async ({ page }) => {
+  await open(page)
+  await toBuild(page)
+  await ensureEditor(page)
+  const ca = page.getByLabel('Calcium dose in mg').first()
+  await ca.fill('400')
+  await ca.press('Enter')
+  await expect(page.getByText('Split into 2 capsules/day.').first()).toBeAttached()
+  await page.getByTestId('fix').first().click()
+  await expect(page.getByText('Split into 2 capsules/day.')).toHaveCount(0)
+  await expect(page.getByTestId('capsules').first()).toHaveText('1')
+})
+
+test('every check links its source', async ({ page }) => {
+  await open(page)
+  await toBuild(page)
+  await ensureEditor(page)
+  const links = page.locator('.checks .src')
+  expect(await links.count()).toBeGreaterThanOrEqual(3)
+  for (const href of await links.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) expect(href).toMatch(/^https:\/\//)
+})

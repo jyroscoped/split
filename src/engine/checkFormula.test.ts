@@ -282,3 +282,33 @@ describe('creatine', () => {
     expect(r.score).toBe(100)
   })
 })
+
+describe('calcium + iron is dose-dependent (Hallberg 1991: ~165 mg with a meal cut iron absorption 50-60%)', () => {
+  it('ignores small amounts of calcium', () => {
+    expect(byKind(checkFormula(f(['calcium', 140], ['iron', 18])).alerts, 'pair').filter((a) => a.ids.includes('calcium') && a.ids.includes('iron'))).toEqual([])
+  })
+  it('warns from 150 mg of calcium, with the size of the effect', () => {
+    const [a] = byKind(checkFormula(f(['calcium', 150], ['iron', 18])).alerts, 'pair')
+    expect(a.level).toBe('warn')
+    expect(a.msg).toMatch(/50-60%/)
+  })
+  it('suggests a fix that works inside one capsule (no "take apart")', () => {
+    const [a] = byKind(checkFormula(f(['calcium', 200], ['iron', 18])).alerts, 'pair')
+    expect(a.fix).not.toMatch(/different time|apart/i)
+    expect(a.fix).toMatch(/150 mg/)
+  })
+})
+
+describe('sources', () => {
+  it('cites a source for every pair and conditional rule', () => {
+    for (const r of interactions as { type: string; source?: { url: string; label: string } }[]) {
+      if (r.type === 'single' && r.source === undefined) continue
+      expect(r.source?.url, JSON.stringify(r)).toMatch(/^https:\/\//)
+      expect(r.source?.label.length).toBeGreaterThan(3)
+    }
+  })
+  it('passes the source through to alerts, including UL alerts', () => {
+    const r = checkFormula(f(['calcium', 200], ['iron', 50]))
+    for (const a of r.alerts) expect(a.source?.url, a.key).toMatch(/^https:\/\//)
+  })
+})

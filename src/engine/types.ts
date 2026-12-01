@@ -31,13 +31,16 @@ export interface Supplement {
   source: string
 }
 
+export interface Source { label: string; url: string }
 interface RuleBase {
   level: Level
   title: string
   msg: string
   fix?: string
+  source?: Source
 }
-export interface PairRule extends RuleBase { type: 'pair'; a: string; b: string }
+/** `minA`: only fires when ingredient a is at least this dose (dose-dependent interactions). */
+export interface PairRule extends RuleBase { type: 'pair'; a: string; b: string; minA?: number }
 export interface WithoutRule extends RuleBase { type: 'without'; a: string; minA: number; missing: string }
 export interface SingleRule extends RuleBase { type: 'single'; a: string; minA?: number; aboveA?: number }
 export type Rule = PairRule | WithoutRule | SingleRule
@@ -52,6 +55,8 @@ export interface Alert {
   title: string
   msg: string
   fix?: string
+  /** where the claim comes from */
+  source?: Source
   /** ingredient ids this alert is about (used to pulse bands) */
   ids: string[]
 }
