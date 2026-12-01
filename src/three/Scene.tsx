@@ -53,7 +53,7 @@ export function Scene() {
     <Canvas
       className="scene"
       dpr={[1, 2]}
-      shadows
+      shadows="percentage"
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
       camera={{ position: POSE.camClosed.toArray(), fov: 30, near: 0.1, far: 60 }}
       aria-label="3D view of your supplement bottle and capsule"
