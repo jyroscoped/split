@@ -182,14 +182,14 @@ export function Pill() {
   const pct = Math.round(fill * 100)
   return (
     <group ref={group} name="pill" visible={false} position={[0, POSE.pillInBottle.y, 0]} scale={POSE.pillInBottle.s}>
-      <group ref={assembly}>
+      <group ref={assembly} name="assembly">
       <mesh ref={body} geometry={bodyGeo} renderOrder={2}>
         <GlassMaterial lite={lite} />
       </mesh>
       {bands.map((b) => (
         <Band key={b.id} {...b} />
       ))}
-      <group ref={cap}>
+      <group ref={cap} name="pill-cap">
         <mesh geometry={capGeo} castShadow>
           <meshPhysicalMaterial ref={capMat} color={color} roughness={0.28} clearcoat={1} clearcoatRoughness={0.12} side={THREE.DoubleSide} />
         </mesh>

@@ -43,13 +43,20 @@ export function dailyPlan(items: Item[]): DailyPlan {
     reasons.push(`${list(night)} ${are(night)} usually taken in the evening.`)
   } else if (morning.length) {
     timing = 'morning'
-    reasons.push(`${list(morning)} work${morning.length === 1 ? 's' : ''} best earlier in the day.`)
+    // empty-stomach morning ingredients (iron) get one combined line below
+    const others = morning.filter((s) => s.withFood !== 'empty')
+    if (others.length) reasons.push(`${list(others)} work${others.length === 1 ? 's' : ''} best earlier in the day.`)
   }
 
   const meal: FoodRule = fat.length ? 'fat' : food.length ? 'food' : empty.length ? 'empty' : null
   if (fat.length) reasons.push(`${list(fat)} ${are(fat)} fat-soluble, so a meal with some fat helps absorption.`)
   else if (food.length) reasons.push(`${list(food)} ${are(food)} easier on the stomach with food.`)
-  if (empty.length && (fat.length || food.length)) reasons.push(`${list(empty)} absorbs best on an empty stomach, but the rest need food, so a light meal is the compromise.`)
+  if (empty.length) {
+    const when = timing === 'morning' && empty.every((s) => s.timing === 'morning') ? 'in the morning ' : ''
+    const best = `${list(empty)} absorb${empty.length === 1 ? 's' : ''} best ${when}on an empty stomach`
+    const conflict = fat.length || food.length
+    reasons.push(conflict ? `${best}, but the rest need food, so a light ${when ? 'breakfast' : 'meal'} is the compromise.` : `${best}.`)
+  }
 
   const withMeal = meal === 'fat' || meal === 'food'
   const phrase =

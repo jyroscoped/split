@@ -40,8 +40,19 @@ describe('dailyPlan timing', () => {
   it('combines evening + food into "with dinner"', () => {
     expect(dailyPlan(f('magnesium', 'zinc')).phrase).toBe('with dinner')
   })
-  it('keeps iron alone on an empty stomach', () => {
-    expect(dailyPlan(f('iron')).phrase).toBe('in the morning on an empty stomach')
+  it('keeps iron alone on an empty stomach, in one reason', () => {
+    const p = dailyPlan(f('iron'))
+    expect(p.phrase).toBe('in the morning on an empty stomach')
+    expect(p.reasons).toEqual(['Iron absorbs best in the morning on an empty stomach.'])
+  })
+  it('merges iron\'s timing and food advice into a single line', () => {
+    const iron = dailyPlan(f('iron', 'calcium')).reasons.filter((r) => r.includes('Iron'))
+    expect(iron).toEqual(['Iron absorbs best in the morning on an empty stomach, but the rest need food, so a light breakfast is the compromise.'])
+  })
+  it('still names other morning ingredients separately', () => {
+    const p = dailyPlan(f('caffeine', 'iron', 'vitamin-d'))
+    expect(p.reasons[0]).toBe('Caffeine works best earlier in the day.')
+    expect(p.reasons.filter((r) => r.includes('Iron'))).toHaveLength(1)
   })
   it('lets food win over iron\'s empty-stomach preference, and says so', () => {
     const p = dailyPlan(f('iron', 'calcium'))
