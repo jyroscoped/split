@@ -11,6 +11,7 @@ import { AddIngredient } from './ui/AddIngredient'
 import { Customize } from './ui/Customize'
 import { Intro, SealedPanel, SkipButton } from './ui/Overlays'
 import { BottomSheet } from './ui/BottomSheet'
+import { Routine } from './ui/Routine'
 
 const DISCLAIMER = 'Educational tool, not medical advice. Talk to a doctor or pharmacist.'
 
@@ -85,12 +86,14 @@ function TopBar() {
 
 function MobilePeek() {
   const n = useFormula((s) => s.items.length)
-  const { fill } = useResult()
+  const { fill, capsules } = useResult()
   return (
     <div className="peek">
       <div>
         <b>{n} ingredient{n === 1 ? '' : 's'}</b>
-        <span className={fill > 1 ? 'over' : ''}>{Math.round(fill * 100)}% full</span>
+        <span className={fill > 1 ? 'over' : ''}>
+          {Math.round(fill * 100)}% full · {capsules}/day
+        </span>
       </div>
       <BottleIt />
     </div>
@@ -130,6 +133,8 @@ export default function App() {
             <Ingredients />
           </aside>
           <aside className="col right" aria-label="Alerts">
+            <h2 className="col-h">Daily routine</h2>
+            <Routine />
             <h2 className="col-h">Checks</h2>
             <AlertList />
           </aside>
@@ -144,6 +149,8 @@ export default function App() {
         <BottomSheet peek={<MobilePeek />}>
           <h2 className="col-h">Ingredients <span>{items.length}</span></h2>
           <Ingredients />
+          <h2 className="col-h">Daily routine</h2>
+          <Routine />
           <h2 className="col-h">Customize</h2>
           <Customize />
           <ExplodeToggle />

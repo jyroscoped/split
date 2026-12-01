@@ -1,4 +1,4 @@
-import { useFormula, useResult } from '../store/useFormula'
+import { MAX_CAPSULES, useFormula, useResult } from '../store/useFormula'
 import type { Alert } from '../engine/types'
 
 const ICON = {
@@ -10,7 +10,11 @@ const LABEL = { error: 'Error', warn: 'Warning', info: 'Good to know' }
 
 export function AlertTile({ alert }: { alert: Alert }) {
   const pulseIds = useFormula((s) => s.pulseIds)
+  const setCapsules = useFormula((s) => s.setCapsules)
+  const { capsulesNeeded } = useResult()
+  const fixTo = Math.min(MAX_CAPSULES, capsulesNeeded)
   return (
+    <div className="alert-wrap">
     <button className={`tile alert ${alert.level} pop`} onClick={() => pulseIds(alert.ids)} data-testid="alert" aria-label={`${LABEL[alert.level]}: ${alert.title}. ${alert.msg} Tap to highlight the ingredients involved.`}>
       <span className="alert-icon" aria-hidden>
         <svg viewBox="0 0 16 16" width="16" height="16">{ICON[alert.level]}</svg>
@@ -22,6 +26,12 @@ export function AlertTile({ alert }: { alert: Alert }) {
         {alert.fix && <span className="alert-fix">→ {alert.fix}</span>}
       </span>
     </button>
+    {alert.kind === 'capacity' && (
+      <button className="alert-action" onClick={() => setCapsules(fixTo)} data-testid="use-capsules">
+        Use {fixTo} capsules/day
+      </button>
+    )}
+    </div>
   )
 }
 

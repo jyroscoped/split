@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { BOTTLE, THREAD, bottleProfile } from './dims'
 import { refs } from './refs'
 import { LABEL_H, LABEL_W, drawLabel, loadFonts } from './textures'
-import { useFormula, useResult } from '../store/useFormula'
+import { useFormula, usePlan, useResult } from '../store/useFormula'
 import { buildLabel } from '../engine/label'
 
 const RIDGES = 40
@@ -47,6 +47,9 @@ export function Bottle() {
   const color = useFormula((s) => s.color)
   const stage = useFormula((s) => s.stage)
   const { parts } = useResult()
+  const capsules = useFormula((s) => s.capsules)
+  const plan = usePlan()
+  const when = plan.timing === 'split' ? undefined : plan.phrase
 
   const bodyGeo = useMemo(() => new THREE.LatheGeometry(bottleProfile(), 128), [])
   const capGeo = useMemo(() => ridgedCapGeometry(), [])
@@ -66,13 +69,13 @@ export function Bottle() {
     let live = true
     loadFonts().then(() => {
       if (!live) return
-      drawLabel(canvas, buildLabel({ formulaNo, name, items }), parts, color)
+      drawLabel(canvas, buildLabel({ formulaNo, name, items, capsules, when }), parts, color)
       labelTex.needsUpdate = true
     })
     return () => {
       live = false
     }
-  }, [items, name, formulaNo, color, parts, stage, canvas, labelTex])
+  }, [items, name, formulaNo, color, parts, stage, canvas, labelTex, capsules, when])
 
   useEffect(() => {
     refs.bottle = group.current

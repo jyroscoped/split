@@ -3,11 +3,14 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { useMemo } from 'react'
 import { SUPPLEMENT_BY_ID, checkFormula } from '../engine/checkFormula'
 import { defaultImprint, sanitizeImprint } from '../engine/label'
+import { dailyPlan } from '../engine/plan'
 import type { Item } from '../engine/types'
 
 export type Stage = 'closed' | 'opening' | 'build' | 'sealing' | 'sealed'
 
 export const SWATCHES = ['#1F1E1C', '#E9E4D8', '#C2410C', '#2F5D50', '#2B4C7E', '#B4838D', '#E3B505', '#7A5BA6']
+
+export const MAX_CAPSULES = 6
 
 export const STARTER: Item[] = [
   { id: 'vitamin-d', dose: 25 },
@@ -22,6 +25,7 @@ interface FormulaState {
   imprint: string
   name: string
   formulaNo: number
+  capsules: number
   stage: Stage
   twist: number
   skipRequested: number
@@ -35,6 +39,7 @@ interface FormulaState {
   setColor: (c: string) => void
   setImprint: (s: string) => void
   setName: (s: string) => void
+  setCapsules: (n: number) => void
   setStage: (s: Stage) => void
   setTwist: (deg: number) => void
   skip: () => void
@@ -54,6 +59,7 @@ export const useFormula = create<FormulaState>()(
       imprint: '',
       name: '',
       formulaNo: 1 + Math.floor(Math.random() * 999),
+      capsules: 1,
       stage: 'closed',
       twist: 0,
       skipRequested: 0,
@@ -75,6 +81,7 @@ export const useFormula = create<FormulaState>()(
       setColor: (color) => set({ color }),
       setImprint: (s) => set({ imprint: sanitizeImprint(s) }),
       setName: (name) => set({ name: name.slice(0, 24) }),
+      setCapsules: (n) => set({ capsules: clamp(Math.round(n), 1, MAX_CAPSULES) }),
       setStage: (stage) => set({ stage }),
       setTwist: (twist) => set({ twist: clamp(twist, 0, 720) }),
       skip: () => set({ skipRequested: get().skipRequested + 1 }),
@@ -82,20 +89,26 @@ export const useFormula = create<FormulaState>()(
       pulseIds: (ids) => set({ pulse: { ids, n: get().pulse.n + 1 } }),
       setLowQuality: (lowQuality) => set({ lowQuality }),
       reset: () =>
-        set({ items: STARTER, imprint: '', name: '', exploded: false, stage: 'closed', twist: 0, formulaNo: 1 + Math.floor(Math.random() * 999) }),
+        set({ items: STARTER, imprint: '', name: '', capsules: 1, exploded: false, stage: 'closed', twist: 0, formulaNo: 1 + Math.floor(Math.random() * 999) }),
     }),
     {
       name: 'split-formula',
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ items: s.items, color: s.color, imprint: s.imprint, name: s.name, formulaNo: s.formulaNo }),
+      partialize: (s) => ({ items: s.items, color: s.color, imprint: s.imprint, name: s.name, formulaNo: s.formulaNo, capsules: s.capsules }),
     },
   ),
 )
 
 export function useResult() {
   const items = useFormula((s) => s.items)
-  return useMemo(() => checkFormula(items), [items])
+  const capsules = useFormula((s) => s.capsules)
+  return useMemo(() => checkFormula(items, capsules), [items, capsules])
+}
+
+export function usePlan() {
+  const items = useFormula((s) => s.items)
+  return useMemo(() => dailyPlan(items), [items])
 }
 
 export function useImprint() {

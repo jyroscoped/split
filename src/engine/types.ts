@@ -1,5 +1,7 @@
 export type Level = 'error' | 'warn' | 'info'
 export type Unit = 'mg' | 'mcg'
+export type Timing = 'morning' | 'evening' | 'bedtime' | 'any'
+export type FoodRule = 'fat' | 'food' | 'empty' | null
 
 export interface Supplement {
   id: string
@@ -19,6 +21,12 @@ export interface Supplement {
   massFactor: number
   form: string
   ulNote?: string
+  /** best time of day, if it matters */
+  timing: Timing
+  /** food guidance: fat-soluble, gentler with food, or best on an empty stomach */
+  withFood: FoodRule
+  /** what it's commonly taken for (not a health claim) */
+  goal: string
   color: string
   source: string
 }
@@ -55,7 +63,10 @@ export interface FormulaResult {
   score: number
   totalMg: number
   capacityMg: number
-  /** totalMg / capacityMg, unclamped */
+  capsules: number
+  /** fewest capsules/day that fit the powder */
+  capsulesNeeded: number
+  /** fill of each capsule: totalMg / capacityMg, unclamped */
   fill: number
   parts: Part[]
 }

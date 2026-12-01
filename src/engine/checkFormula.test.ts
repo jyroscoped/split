@@ -246,3 +246,39 @@ describe('alert ordering', () => {
     expect(new Set(r.alerts.map((a) => a.key)).size).toBe(r.alerts.length)
   })
 })
+
+describe('capsules per day', () => {
+  const big = f(['calcium', 300], ['magnesium', 100]) // 1,450 mg of powder
+  it('defaults to one capsule', () => {
+    expect(checkFormula(big).capacityMg).toBe(1000)
+  })
+  it('spreads capacity across capsules: 2/day holds 2,000 mg', () => {
+    const r = checkFormula(big, 2)
+    expect(r.capacityMg).toBe(2000)
+    expect(byKind(r.alerts, 'capacity')).toEqual([])
+    expect(r.fill).toBeCloseTo(0.725) // per-capsule fill
+  })
+  it('reports how many capsules the powder needs', () => {
+    expect(checkFormula(big).capsulesNeeded).toBe(2)
+    expect(checkFormula(f(['creatine', 5000])).capsulesNeeded).toBe(5)
+    expect(checkFormula([]).capsulesNeeded).toBe(1)
+  })
+  it('names the needed count in the capacity fix', () => {
+    const [a] = byKind(checkFormula(f(['creatine', 3000]), 2).alerts, 'capacity')
+    expect(a.fix).toBe('Split into 3 capsules/day.')
+  })
+  it('does not change the score just for taking more capsules', () => {
+    expect(checkFormula(big, 2).score).toBe(100)
+  })
+})
+
+describe('creatine', () => {
+  it('is available with no UL', () => {
+    expect(supplements.find((s) => s.id === 'creatine')?.ul).toBeNull()
+  })
+  it('notes that a typical dose is bulky (info, no penalty)', () => {
+    const r = checkFormula(f(['creatine', 3000]), 3)
+    expect(levels(byKind(r.alerts, 'single'))).toEqual(['info'])
+    expect(r.score).toBe(100)
+  })
+})

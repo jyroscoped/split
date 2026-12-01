@@ -14,5 +14,6 @@
   {"type":"single","a":"ashwagandha","level":"warn","title":"Ashwagandha","msg":"Avoid in pregnancy; may affect thyroid hormones. Rare liver injury reported."},
   {"type":"single","a":"caffeine","minA":200,"level":"warn","title":"Caffeine dose","msg":"200 mg or more in one dose is the most EFSA considers safe at once.","fix":"Keep a single dose under 200 mg."},
   {"type":"single","a":"caffeine","aboveA":400,"level":"error","title":"Caffeine over 400 mg","msg":"Above the FDA's 400 mg/day guidance for healthy adults.","fix":"Lower caffeine to 400 mg or less."},
-  {"type":"single","a":"melatonin","aboveA":5,"level":"warn","title":"Melatonin dose","msg":"Doses above 5 mg rarely help more and raise next-day grogginess.","fix":"Try 0.5-3 mg."}
+  {"type":"single","a":"melatonin","aboveA":5,"level":"warn","title":"Melatonin dose","msg":"Doses above 5 mg rarely help more and raise next-day grogginess.","fix":"Try 0.5-3 mg."},
+  {"type":"single","a":"creatine","minA":1500,"level":"info","title":"Creatine is bulky","msg":"A 3-5 g daily dose fills 3-5 capsules on its own. Many people take it as a powder instead."}
 ]

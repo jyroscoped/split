@@ -86,6 +86,31 @@ test('capacity overflow shows the split-capsule fix', async ({ page }) => {
   await expect(page.getByText('Split into 2 capsules/day.').first()).toBeAttached()
   await page.waitForTimeout(1200)
   await shot(page, '3-overflow')
+
+  // one-tap fix: 2 capsules/day clears the capacity error and the routine follows
+  await page.getByTestId('use-capsules').first().click()
+  await expect(page.getByTestId('capsules').first()).toHaveText('2')
+  await expect(page.getByText('Split into 2 capsules/day.')).toHaveCount(0)
+  await expect(page.getByTestId('routine').first()).toContainText('Take 2 capsules with breakfast')
+})
+
+test('routine explains timing, and creatine asks for more capsules', async ({ page }) => {
+  await open(page)
+  await toBuild(page)
+  await ensureEditor(page)
+  const routine = page.getByTestId('routine').first()
+  await expect(routine).toContainText('Take 1 capsule with breakfast')
+  await expect(routine).toContainText('Bone health')
+  await page.getByRole('button', { name: 'Add ingredient' }).first().click()
+  await page.getByTestId('add-creatine').click()
+  await expect(page.getByText('Split into 4 capsules/day.').first()).toBeAttached()
+  await page.getByTestId('use-capsules').first().click()
+  await expect(page.getByTestId('capsules').first()).toHaveText('4')
+  await expect(routine).toContainText('Strength & training')
+  await page.getByRole('button', { name: 'More capsules per day' }).first().click()
+  await expect(page.getByTestId('capsules').first()).toHaveText('5')
+  await page.waitForTimeout(1200)
+  await shot(page, '6-routine')
 })
 
 test('explode, customize and bottle it', async ({ page }) => {

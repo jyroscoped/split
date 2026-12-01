@@ -27,7 +27,9 @@ const fmt = (n: number) => (Number.isInteger(n) ? n.toLocaleString('en-US') : n.
  * Pure rules engine. Given a formula, returns alerts, a 0-100 score and the
  * powder breakdown used to draw the pill.
  */
-export function checkFormula(items: Item[]): FormulaResult {
+export function checkFormula(items: Item[], capsules = 1): FormulaResult {
+  const perDay = Math.max(1, Math.round(capsules))
+  const capacityMg = perDay * CAPSULE_CAPACITY_MG
   const active = items.filter((i) => i.dose > 0 && SUPPLEMENT_BY_ID[i.id])
   const dose = new Map(active.map((i) => [i.id, i.dose]))
   const alerts: Alert[] = []
@@ -77,14 +79,16 @@ export function checkFormula(items: Item[]): FormulaResult {
   // 5. Capsule capacity
   const parts0 = active.map(({ id, dose: d }) => ({ id, mg: powderMg(id, d) }))
   const totalMg = parts0.reduce((s, p) => s + p.mg, 0)
-  if (totalMg > CAPSULE_CAPACITY_MG) {
+  const capsulesNeeded = Math.max(1, Math.ceil(totalMg / CAPSULE_CAPACITY_MG))
+  if (totalMg > capacityMg) {
+    const where = perDay === 1 ? 'a size 000 capsule' : `${perDay} size 000 capsules`
     alerts.push({
       key: 'capacity',
       kind: 'capacity',
       level: 'error',
-      title: `Over capsule capacity (${Math.round((totalMg / CAPSULE_CAPACITY_MG) * 100)}%)`,
-      msg: `${fmt(Math.round(totalMg))} mg of powder won't fit a size 000 capsule (~${fmt(CAPSULE_CAPACITY_MG)} mg).`,
-      fix: 'Split into 2 capsules/day.',
+      title: `Over capsule capacity (${Math.round((totalMg / capacityMg) * 100)}%)`,
+      msg: `${fmt(Math.round(totalMg))} mg of powder won't fit ${where} (~${fmt(capacityMg)} mg).`,
+      fix: `Split into ${capsulesNeeded} capsules/day.`,
       ids: active.map((i) => i.id),
     })
   }
@@ -97,8 +101,10 @@ export function checkFormula(items: Item[]): FormulaResult {
     alerts,
     score: Math.max(0, 100 - penalty),
     totalMg,
-    capacityMg: CAPSULE_CAPACITY_MG,
-    fill: totalMg / CAPSULE_CAPACITY_MG,
+    capacityMg,
+    capsules: perDay,
+    capsulesNeeded,
+    fill: totalMg / capacityMg,
     parts,
   }
 }

@@ -26,6 +26,7 @@ export interface FactsRow { name: string; amount: string; dv: string }
 export interface LabelContent {
   front: { wordmark: string; formula: string; madeFor: string; count: string }
   facts: FactsRow[]
+  servingSize: string
   directions: string
   disclaimer: string
   ironWarning: string | null
@@ -34,7 +35,9 @@ export interface LabelContent {
 const num = (n: number) => (Number.isInteger(n) ? n.toLocaleString('en-US') : String(Math.round(n * 10) / 10))
 const pct = (r: number) => (r < 0.01 ? '<1%' : `${Math.round(r * 100)}%`)
 
-export function buildLabel({ formulaNo, name, items }: { formulaNo: number; name: string; items: Item[] }): LabelContent {
+export function buildLabel({ formulaNo, name, items, capsules = 1, when }: { formulaNo: number; name: string; items: Item[]; capsules?: number; when?: string }): LabelContent {
+  const n = Math.max(1, Math.round(capsules))
+  const cap = (c: string) => `${n} ${c}${n === 1 ? '' : 's'}`
   const active = items.filter((i) => i.dose > 0 && SUPPLEMENT_BY_ID[i.id])
   const facts = active.map(({ id, dose }): FactsRow => {
     const s = SUPPLEMENT_BY_ID[id]
@@ -50,10 +53,11 @@ export function buildLabel({ formulaNo, name, items }: { formulaNo: number; name
       wordmark: 'SPLIT',
       formula: `Custom Formula No. ${formatFormulaNo(formulaNo)}`,
       madeFor: `Made for ${who || 'you'}`,
-      count: '30 capsules · Dietary Supplement',
+      count: `${30 * n} capsules · Dietary Supplement`,
     },
     facts,
-    directions: 'Take 1 capsule daily.',
+    servingSize: cap('Capsule'),
+    directions: `Take ${cap('capsule')} daily${when ? ` ${when}` : ''}.`,
     disclaimer: FDA_DISCLAIMER,
     ironWarning: active.some((i) => i.id === 'iron') ? IRON_WARNING : null,
   }

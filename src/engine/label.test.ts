@@ -61,4 +61,15 @@ describe('buildLabel', () => {
     expect(buildLabel({ ...base, items: [{ id: 'iron', dose: 0 }] }).facts).toEqual([])
     expect(buildLabel({ ...base, items: [{ id: 'iron', dose: 0 }] }).ironWarning).toBeNull()
   })
+  it('scales serving size, count and directions with capsules per day', () => {
+    const l = buildLabel({ ...base, capsules: 2, when: 'with breakfast' })
+    expect(l.front.count).toBe('60 capsules · Dietary Supplement')
+    expect(l.servingSize).toBe('2 Capsules')
+    expect(l.directions).toBe('Take 2 capsules daily with breakfast.')
+  })
+  it('keeps singular wording for one capsule', () => {
+    const l = buildLabel(base)
+    expect(l.servingSize).toBe('1 Capsule')
+    expect(l.directions).toBe('Take 1 capsule daily.')
+  })
 })

@@ -119,7 +119,7 @@ export function Pill() {
   const exploded = useFormula((s) => s.exploded)
   const lite = useFormula((s) => s.lowQuality)
   const imprint = useImprint()
-  const { parts, fill, totalMg, alerts } = useResult()
+  const { parts, fill, totalMg, alerts, capsules } = useResult()
   const mobile = useIsMobile()
 
   const bodyGeo = useMemo(() => new THREE.LatheGeometry(shellProfile(PILL.bodyR, PILL.bodyBottom, PILL.bodyTop), 96), [])
@@ -208,7 +208,7 @@ export function Pill() {
           <Html position={[PILL.bodyR + 0.12, 0, 0]} zIndexRange={[15, 5]} className="fill-tag-wrap">
             <div className={`fill-tag ${fill > 1 ? 'over' : ''}`} data-testid="fill-tag">
               <span className="fill-line" />
-              <b>{pct}%</b> full · {Math.round(totalMg).toLocaleString()} mg
+              <b>{pct}%</b> full · {Math.round(totalMg / capsules).toLocaleString()} mg{capsules > 1 && ` · 1 of ${capsules}/day`}
             </div>
           </Html>
         )}

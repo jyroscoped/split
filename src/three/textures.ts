@@ -156,7 +156,7 @@ export function drawLabel(canvas: HTMLCanvasElement, label: LabelContent, parts:
   ctx.font = `800 82px ${FONTS.sans}`
   ctx.fillText('Supplement Facts', pl, T + 92)
   ctx.font = `400 34px ${FONTS.sans}`
-  ctx.fillText('Serving Size 1 Capsule', pl, T + 140)
+  ctx.fillText(`Serving Size ${label.servingSize}`, pl, T + 140)
   ctx.fillText('Servings Per Container 30', pl, T + 182)
   ctx.fillRect(pl, T + 200, pr - pl, 16)
   ctx.font = `700 28px ${FONTS.sans}`
