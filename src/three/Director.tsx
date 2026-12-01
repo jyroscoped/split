@@ -39,6 +39,7 @@ export function Director() {
   const setStage = useFormula((s) => s.setStage)
   const size = useThree((s) => s.size)
   const tl = useRef<gsap.core.Timeline | null>(null)
+  const prevStage = useRef(stage)
   /** extra capsules (copies of the built pill) shown while bottling */
   const extras = useRef<THREE.Object3D[]>([])
   const clearExtras = () => {
@@ -95,6 +96,27 @@ export function Director() {
         .to(pill.position, { y: POSE.pillBuild.y, duration: 1.1, ease: 'power3.inOut' }, 0.85)
         .to(camera.position, { x: P.camBuild.x, y: P.camBuild.y, z: P.camBuild.z, duration: 1.4, ease: 'power3.inOut' }, 0.6)
         .to(target.current, { x: 0, y: POSE.targetBuild.y, z: 0, duration: 1.4, ease: 'power3.inOut' }, 0.6)
+      tl.current = t
+      finish()
+    }
+
+    // Back to the intro (logo click): bottle up, cap on, pill inside, camera home.
+    if (stage === 'closed' && prevStage.current !== 'closed') {
+      tl.current?.kill()
+      clearExtras()
+      const away = bottle.position.y < -0.5
+      const t = gsap.timeline({ defaults: { overwrite: 'auto' }, onUpdate: look })
+      t.set(pill, { visible: false }, 0)
+        .set(pill.position, { x: 0, y: POSE.pillInBottle.y, z: 0 }, 0)
+        .set(pill.rotation, { x: 0, y: 0, z: 0 }, 0)
+        .set(pill.scale, { x: POSE.pillInBottle.s, y: POSE.pillInBottle.s, z: POSE.pillInBottle.s }, 0)
+        .set(cap, { visible: true }, 0)
+        .set(cap.position, { x: 0, y: BOTTLE.capY, z: 0 }, 0)
+        .set(cap.rotation, { x: 0, y: 0, z: 0 }, 0)
+        .set(bottle.rotation, { y: 0 }, 0)
+        .fromTo(bottle.position, { y: away ? POSE.bottleAway : bottle.position.y }, { y: 0, duration: away ? 0.9 : 0.01, ease: 'power3.out' }, 0)
+        .to(camera.position, { x: P.camClosed.x, y: P.camClosed.y, z: P.camClosed.z, duration: 1.1, ease: 'power3.inOut' }, 0)
+        .to(target.current, { x: P.targetClosed.x, y: P.targetClosed.y, z: P.targetClosed.z, duration: 1.1, ease: 'power3.inOut' }, 0)
       tl.current = t
       finish()
     }
@@ -182,6 +204,7 @@ export function Director() {
       tl.current = t
       finish()
     }
+    prevStage.current = stage
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage])
 

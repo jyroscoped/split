@@ -14,7 +14,7 @@ export function Customize() {
   return (
     <div className="customize">
       <fieldset className="swatches">
-        <legend>Cap colour</legend>
+        <legend className="sr-only">Cap colour</legend>
         {SWATCHES.map((c) => (
           <button key={c} className={`swatch ${c === color ? 'on' : ''}`} style={{ background: c }} aria-label={`Cap colour ${c}`} aria-pressed={c === color} onClick={() => setColor(c)} />
         ))}
@@ -24,14 +24,12 @@ export function Customize() {
         </label>
       </fieldset>
       <label className="field">
-        <span>Imprint</span>
-        <input value={imprint} placeholder={shown} onChange={(e) => setImprint(e.target.value)} aria-describedby="imprint-hint" data-testid="imprint" />
-        <small id="imprint-hint">Max 4 characters · showing {shown}</small>
+        <span className="sr-only">Imprint, up to 4 characters</span>
+        <input value={imprint} placeholder={shown} onChange={(e) => setImprint(e.target.value)} data-testid="imprint" title="Imprint (up to 4 characters)" />
       </label>
       <label className="field">
-        <span>Label name</span>
-        <input value={name} maxLength={24} placeholder="Your name" onChange={(e) => setName(e.target.value)} data-testid="name" />
-        <small>Made for {name.trim() || 'you'}</small>
+        <span className="sr-only">Name on the label</span>
+        <input value={name} maxLength={24} placeholder="Name on label" onChange={(e) => setName(e.target.value)} data-testid="name" />
       </label>
     </div>
   )

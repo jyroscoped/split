@@ -43,6 +43,8 @@ interface FormulaState {
   setStage: (s: Stage) => void
   setTwist: (deg: number) => void
   skip: () => void
+  /** back to the closed bottle on the intro screen; keeps the formula */
+  goHome: () => void
   toggleExplode: () => void
   pulseIds: (ids: string[]) => void
   setLowQuality: (v: boolean) => void
@@ -85,6 +87,7 @@ export const useFormula = create<FormulaState>()(
       setStage: (stage) => set({ stage }),
       setTwist: (twist) => set({ twist: clamp(twist, 0, 720) }),
       skip: () => set({ skipRequested: get().skipRequested + 1 }),
+      goHome: () => set({ stage: 'closed', twist: 0, exploded: false }),
       toggleExplode: () => set({ exploded: !get().exploded }),
       pulseIds: (ids) => set({ pulse: { ids, n: get().pulse.n + 1 } }),
       setLowQuality: (lowQuality) => set({ lowQuality }),

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFormula, useResult } from '../store/useFormula'
 import { formatFormulaNo } from '../engine/label'
+import { RULES } from '../engine/checkFormula'
 
 const DEG_PER_PX = 2.4
 /** Once halfway unscrewed, letting go finishes the twist automatically. */
@@ -48,7 +49,7 @@ export function Intro() {
         <h1 id="intro-h">
           Your daily capsule, <em>split</em> down to the milligram.
         </h1>
-        <p className="lede">Every dose is checked against NIH upper limits, 16 interaction rules and the 1,000 mg a size 000 capsule can hold.</p>
+        <p className="lede">Every dose is checked against NIH upper limits, {RULES.length} interaction rules and the 1,000 mg a size 000 capsule can hold.</p>
       </section>
       <div
         className="twist-zone"

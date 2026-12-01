@@ -38,10 +38,7 @@ export function IngredientTile({ id, dose, part, isNew }: { id: string; dose: nu
     <article ref={ref} className={`tile ing ${isNew ? 'pop' : ''}`} data-testid={`tile-${id}`} style={{ ['--band' as string]: s.color }}>
       <header>
         <button className="swatch-dot" aria-label={`Highlight ${s.name} in the capsule`} onClick={() => pulseIds([id])} />
-        <div className="ing-title">
-          <h3>{s.name}</h3>
-          <p>{s.form}</p>
-        </div>
+        <h3 className="ing-title" title={s.form}>{s.name}</h3>
         <button className="icon-btn" aria-label={`Remove ${s.name}`} onClick={() => remove(id)}>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>
@@ -63,7 +60,7 @@ export function IngredientTile({ id, dose, part, isNew }: { id: string; dose: nu
           <em style={{ left: '80%' }} />
         </div>
         <div className="ul-meta">
-          <span>{ratio == null ? 'No upper limit set' : `${Math.round(ratio * 100)}% of UL (${fmt(s.ul!)} ${s.unit})`}</span>
+          <span>{ratio == null ? 'No upper limit' : `${Math.round(ratio * 100)}% of ${fmt(s.ul!)} ${s.unit} UL`}</span>
           {part && <span className="mono">{Math.round(part.mg)} mg · {Math.round(part.share * 100)}%</span>}
         </div>
       </div>

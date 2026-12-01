@@ -6,7 +6,7 @@ import { SUPPLEMENT_BY_ID } from './engine/checkFormula'
 import { formatFormulaNo } from './engine/label'
 import { Score } from './ui/Score'
 import { IngredientTile, LeaderLine } from './ui/IngredientTile'
-import { AlertList } from './ui/AlertTile'
+import { Checks } from './ui/AlertTile'
 import { AddIngredient } from './ui/AddIngredient'
 import { Customize } from './ui/Customize'
 import { Intro, SealedPanel, SkipButton } from './ui/Overlays'
@@ -70,15 +70,16 @@ function BottleIt({ block = false }: { block?: boolean }) {
 function TopBar() {
   const stage = useFormula((s) => s.stage)
   const formulaNo = useFormula((s) => s.formulaNo)
+  const goHome = useFormula((s) => s.goHome)
   const mobile = useIsMobile()
   const build = stage === 'build'
   return (
     <header className="topbar">
-      <div className="brand">
+      <button className="brand" onClick={() => stage !== 'closed' && goHome()} aria-label="SPLIT, back to the start" data-testid="home">
         <span className="wordmark">SPLIT</span>
         <span className="brand-no">No. {formatFormulaNo(formulaNo)}</span>
-      </div>
-      {build && <Score compact={mobile} />}
+      </button>
+      {build && mobile ? <Score compact /> : <span />}
       <div className="top-actions">{build && !mobile && <BottleIt />}</div>
     </header>
   )
@@ -132,11 +133,9 @@ export default function App() {
             <h2 className="col-h">Ingredients <span>{items.length}</span></h2>
             <Ingredients />
           </aside>
-          <aside className="col right" aria-label="Alerts">
-            <h2 className="col-h">Daily routine</h2>
+          <aside className="col right" aria-label="Checks and routine">
+            <Checks />
             <Routine />
-            <h2 className="col-h">Checks</h2>
-            <AlertList />
           </aside>
           <div className="dock">
             <Customize />
@@ -147,15 +146,13 @@ export default function App() {
 
       {build && mobile && (
         <BottomSheet peek={<MobilePeek />}>
+          <Checks showScore={false} />
           <h2 className="col-h">Ingredients <span>{items.length}</span></h2>
           <Ingredients />
-          <h2 className="col-h">Daily routine</h2>
           <Routine />
           <h2 className="col-h">Customize</h2>
           <Customize />
           <ExplodeToggle />
-          <h2 className="col-h">All checks</h2>
-          <AlertList />
           <p className="disclaimer in-sheet">{DISCLAIMER}</p>
         </BottomSheet>
       )}

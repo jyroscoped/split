@@ -149,3 +149,16 @@ test('footer disclaimer is always present', async ({ page }) => {
   await open(page)
   await expect(page.getByText('Educational tool, not medical advice. Talk to a doctor or pharmacist.').first()).toBeAttached()
 })
+
+test('logo returns to the closed bottle, keeps the formula, and is not selectable', async ({ page }) => {
+  await open(page)
+  await toBuild(page)
+  const brand = page.getByTestId('home')
+  expect(await brand.evaluate((el) => getComputedStyle(el).userSelect)).toBe('none')
+  await brand.click()
+  await expect(page.getByText('Drag or flick to twist open')).toBeVisible()
+  await expect(page.getByTestId('twist-zone')).toHaveAttribute('aria-valuenow', '0')
+  // formula survives the trip home
+  await page.getByTestId('skip').click()
+  await expect(page.getByTestId('score')).toContainText('90')
+})
