@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { BOTTLE, bottleProfile } from './dims'
+import { BOTTLE, THREAD, bottleProfile } from './dims'
 import { refs } from './refs'
 import { LABEL_H, LABEL_W, drawLabel, loadFonts } from './textures'
 import { useFormula, useResult } from '../store/useFormula'
@@ -24,6 +24,20 @@ function ridgedCapGeometry() {
   return g
 }
 
+/** Helix around the neck; both ends sink into the neck so the thread doesn't stop abruptly. */
+class ThreadCurve extends THREE.Curve<THREE.Vector3> {
+  // three's typings mark Curve's constructor protected; re-expose it
+  constructor() {
+    super()
+  }
+  getPoint(t: number, out = new THREE.Vector3()) {
+    const a = t * THREAD.turns * Math.PI * 2
+    const ramp = THREE.MathUtils.smoothstep(Math.min(t, 1 - t), 0, 0.06)
+    const r = THREAD.r + THREAD.tube * 0.35 - (1 - ramp) * THREAD.tube * 1.2
+    return out.set(Math.sin(a) * r, THREAD.y0 + t * THREAD.turns * THREAD.pitch, Math.cos(a) * r)
+  }
+}
+
 export function Bottle() {
   const group = useRef<THREE.Group>(null!)
   const cap = useRef<THREE.Group>(null!)
@@ -36,6 +50,7 @@ export function Bottle() {
 
   const bodyGeo = useMemo(() => new THREE.LatheGeometry(bottleProfile(), 128), [])
   const capGeo = useMemo(() => ridgedCapGeometry(), [])
+  const threadGeo = useMemo(() => new THREE.TubeGeometry(new ThreadCurve(), 220, THREAD.tube, 10, false), [])
   // Size the canvas before the texture exists: WebGL2 allocates immutable storage at first upload.
   const canvas = useMemo(() => Object.assign(document.createElement('canvas'), { width: LABEL_W, height: LABEL_H }), [])
   const labelTex = useMemo(() => {
@@ -67,19 +82,22 @@ export function Bottle() {
     }
   }, [])
 
-  // While closed, the cap follows the user's twist (with a little thread lift).
+  // While closed, the cap follows the user's twist and climbs the thread by one pitch per turn.
   useFrame((_, dt) => {
     const s = useFormula.getState()
     if (s.stage !== 'closed') return
     const target = THREE.MathUtils.degToRad(s.twist)
     cap.current.rotation.y = THREE.MathUtils.damp(cap.current.rotation.y, target, 14, dt)
-    cap.current.position.y = BOTTLE.capY + (cap.current.rotation.y / (4 * Math.PI)) * 0.1
+    cap.current.position.y = BOTTLE.capY + (cap.current.rotation.y / (Math.PI * 2)) * THREAD.pitch
   })
 
   return (
     <group ref={group} name="bottle">
       <mesh geometry={bodyGeo} castShadow receiveShadow>
         <meshPhysicalMaterial color="#F7F4EE" roughness={0.38} clearcoat={0.7} clearcoatRoughness={0.25} sheen={0.3} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={threadGeo} castShadow>
+        <meshPhysicalMaterial color="#F4F1EA" roughness={0.42} clearcoat={0.5} clearcoatRoughness={0.3} />
       </mesh>
       {/* shadowed interior of the neck */}
       <mesh position={[0, 1.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>

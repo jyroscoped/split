@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { BOTTLE, POSE } from './dims'
+import { BOTTLE, POSE, THREAD } from './dims'
 import { refs } from './refs'
 import { useFormula } from '../store/useFormula'
 import { prefersReducedMotion } from '../hooks'
@@ -72,9 +72,11 @@ export function Director() {
     if (stage === 'opening') {
       tl.current?.kill()
       const t = gsap.timeline({ defaults: { overwrite: 'auto' }, onUpdate: look, onComplete: () => setStage('build') })
-      t.to(cap.position, { y: BOTTLE.capY + 0.42, duration: 0.35, ease: 'power2.out' })
+      t.to(cap.position, { y: BOTTLE.capY + THREAD.turns * THREAD.pitch + 0.22, duration: 0.35, ease: 'power2.out' })
         .to(cap.position, { x: 4.8, y: 5, z: -1, duration: 0.75, ease: 'power3.in' }, '>-0.05')
         .to(cap.rotation, { z: -2.6, x: 1.1, y: cap.rotation.y + 3, duration: 0.75, ease: 'power3.in' }, '<')
+        // the cap is parented to the bottle, which drops below the pill: hide it once it's gone
+        .set(cap, { visible: false })
         .set(pill, { visible: true }, 0.25)
         .fromTo(pill.position, { y: POSE.pillInBottle.y }, { y: 1.75, duration: 0.65, ease: 'power2.out' }, 0.3)
         .fromTo(pill.rotation, { y: 0 }, { y: Math.PI * 2, duration: 1.6, ease: 'power2.inOut' }, 0.3)
@@ -108,9 +110,11 @@ export function Director() {
         .set(pill, { visible: false }, 1.6)
         .set(cap.position, { x: 0, y: capY + 2.4, z: 0 }, 1.1)
         .set(cap.rotation, { x: 0, y: Math.PI * 4, z: 0 }, 1.1)
-        .to(cap.position, { y: capY + 0.14, duration: 0.5, ease: 'power2.out' }, 1.15)
+        .set(cap, { visible: true }, 1.1)
+        .to(cap.position, { y: capY + THREAD.turns * THREAD.pitch, duration: 0.5, ease: 'power2.out' }, 1.15)
+        // rotation and height share an ease so the cap tracks the thread as it screws down
         .to(cap.rotation, { y: 0, duration: 1.2, ease: 'power2.inOut' }, 1.6)
-        .to(cap.position, { y: capY, duration: 1.2, ease: 'power1.inOut' }, 1.6)
+        .to(cap.position, { y: capY, duration: 1.2, ease: 'power2.inOut' }, 1.6)
         // settle "click"
         .to(bottle.rotation, { y: 0.06, duration: 0.08, yoyo: true, repeat: 1 }, 2.75)
       tl.current = t

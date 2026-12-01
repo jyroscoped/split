@@ -22,7 +22,7 @@ async function ensureEditor(page: Page) {
 
 test('closed bottle: twist hint and label', async ({ page }) => {
   await open(page)
-  await expect(page.getByText('Drag sideways to twist open')).toBeVisible()
+  await expect(page.getByText('Drag or flick to twist open')).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('split')
   await page.waitForTimeout(1200)
   await shot(page, '1-closed')

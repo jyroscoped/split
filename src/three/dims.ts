@@ -66,6 +66,9 @@ export const BOTTLE = {
   labelY: -0.28,
 }
 
+/** Screw thread on the neck: 2 turns, so 720 degrees of twist lifts the cap 2 x pitch. */
+export const THREAD = { turns: 2, pitch: 0.11, r: 0.5, tube: 0.023, y0: 1.165 }
+
 export function bottleProfile() {
   const p: [number, number][] = [
     [0.0, -1.3], [0.7, -1.3], [0.84, -1.285], [0.9, -1.24], [0.918, -1.17],
