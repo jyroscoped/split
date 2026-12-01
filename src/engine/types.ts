@@ -1,0 +1,61 @@
+export type Level = 'error' | 'warn' | 'info'
+export type Unit = 'mg' | 'mcg'
+
+export interface Supplement {
+  id: string
+  name: string
+  unit: Unit
+  default: number
+  min: number
+  max: number
+  step: number
+  /** Tolerable upper intake level for adults, in `unit`. null = none established. */
+  ul: number | null
+  /** FDA Daily Value in `unit`. null = not established. */
+  dv: number | null
+  /** Multiplier for label units (e.g. folic acid -> mcg DFE). */
+  dvFactor?: number
+  /** mg of ingredient powder per mg of active nutrient (salts, carriers, triturations). */
+  massFactor: number
+  form: string
+  ulNote?: string
+  color: string
+  source: string
+}
+
+interface RuleBase {
+  level: Level
+  title: string
+  msg: string
+  fix?: string
+}
+export interface PairRule extends RuleBase { type: 'pair'; a: string; b: string }
+export interface WithoutRule extends RuleBase { type: 'without'; a: string; minA: number; missing: string }
+export interface SingleRule extends RuleBase { type: 'single'; a: string; minA?: number; aboveA?: number }
+export type Rule = PairRule | WithoutRule | SingleRule
+
+export interface Item { id: string; dose: number }
+
+export type AlertKind = 'ul' | 'pair' | 'without' | 'single' | 'capacity'
+export interface Alert {
+  key: string
+  kind: AlertKind
+  level: Level
+  title: string
+  msg: string
+  fix?: string
+  /** ingredient ids this alert is about (used to pulse bands) */
+  ids: string[]
+}
+
+export interface Part { id: string; mg: number; share: number }
+
+export interface FormulaResult {
+  alerts: Alert[]
+  score: number
+  totalMg: number
+  capacityMg: number
+  /** totalMg / capacityMg, unclamped */
+  fill: number
+  parts: Part[]
+}

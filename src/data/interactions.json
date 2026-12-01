@@ -1,0 +1,18 @@
+[
+  {"type":"pair","a":"5htp","b":"st-johns-wort","level":"error","title":"5-HTP + St. John's Wort","msg":"Serotonin syndrome risk. Both raise serotonin.","fix":"Remove one of them."},
+  {"type":"pair","a":"calcium","b":"iron","level":"warn","title":"Calcium + Iron","msg":"Calcium blocks iron absorption; take apart.","fix":"Take iron at a different time of day."},
+  {"type":"pair","a":"ginkgo","b":"vitamin-e","level":"warn","title":"Ginkgo + Vitamin E","msg":"Both thin the blood; combined bleeding risk.","fix":"Lower vitamin E or drop ginkgo."},
+  {"type":"pair","a":"melatonin","b":"caffeine","level":"warn","title":"Melatonin + Caffeine","msg":"Opposite effects in the same capsule.","fix":"Split into a morning and a night formula."},
+  {"type":"pair","a":"vitamin-c","b":"iron","level":"info","title":"Vitamin C + Iron","msg":"Good pairing: vitamin C boosts iron absorption."},
+  {"type":"pair","a":"vitamin-d","b":"calcium","level":"info","title":"Vitamin D + Calcium","msg":"Good pairing: vitamin D helps you absorb calcium."},
+  {"type":"pair","a":"caffeine","b":"l-theanine","level":"info","title":"Caffeine + L-Theanine","msg":"Good pairing: theanine smooths caffeine's jitters."},
+  {"type":"without","a":"zinc","minA":30,"missing":"copper","level":"warn","title":"High zinc, no copper","msg":"Zinc at 30 mg or more can cause copper deficiency.","fix":"Add 1-2 mg copper."},
+  {"type":"without","a":"folic-acid","minA":800,"missing":"b12","level":"warn","title":"High folic acid, no B12","msg":"800 mcg or more of folic acid can mask B12 deficiency.","fix":"Add vitamin B12."},
+  {"type":"single","a":"st-johns-wort","level":"warn","title":"St. John's Wort","msg":"Weakens many medications, including birth control, antidepressants and blood thinners.","fix":"Check with a pharmacist if you take any medication."},
+  {"type":"single","a":"5htp","level":"warn","title":"5-HTP","msg":"Do not combine with SSRIs, MAOIs or other serotonergic drugs."},
+  {"type":"single","a":"ginkgo","level":"warn","title":"Ginkgo","msg":"May raise bleeding risk with blood thinners and before surgery."},
+  {"type":"single","a":"ashwagandha","level":"warn","title":"Ashwagandha","msg":"Avoid in pregnancy; may affect thyroid hormones. Rare liver injury reported."},
+  {"type":"single","a":"caffeine","minA":200,"level":"warn","title":"Caffeine dose","msg":"200 mg or more in one dose is the most EFSA considers safe at once.","fix":"Keep a single dose under 200 mg."},
+  {"type":"single","a":"caffeine","aboveA":400,"level":"error","title":"Caffeine over 400 mg","msg":"Above the FDA's 400 mg/day guidance for healthy adults.","fix":"Lower caffeine to 400 mg or less."},
+  {"type":"single","a":"melatonin","aboveA":5,"level":"warn","title":"Melatonin dose","msg":"Doses above 5 mg rarely help more and raise next-day grogginess.","fix":"Try 0.5-3 mg."}
+]
